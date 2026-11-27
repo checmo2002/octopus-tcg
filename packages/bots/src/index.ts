@@ -66,7 +66,7 @@ export const GreedyBot: Bot = {
     let bestScore = evaluate(rs, state, me) + 0.5; // chỉ hành động nếu thực sự tốt hơn
     for (const a of legal) {
       if (a.type === 'endTurn') continue;
-      const next = apply(rs, state, a, { validate: false });
+      const next = apply(rs, state, a, { validate: false, lookahead: true });
       const score = evaluate(rs, next, me);
       if (score > bestScore) {
         bestScore = score;
@@ -77,7 +77,132 @@ export const GreedyBot: Bot = {
   },
 };
 
-export const BOTS: Record<string, Bot> = { random: RandomBot, greedy: GreedyBot };
+/**
+ * Điểm bàn cờ "khôn" hơn: tính cả giá trị dài hạn (thẻ có hiệu ứng mỗi lượt, giảm giá Trang bị, chiếm Drone),
+ * Tuyến Drone che chắn và mối đe dọa đối thủ có thể gây lên Legend ở lượt sau.
+ */
+export function evaluateSmart(rs: Ruleset, state: GameState, me: PlayerId): number {
+  if (state.phase === 'over') {
+    if (state.winner === me) return 1e6;
+    if (state.winner === 'draw') return 0;
+    return -1e6;
+  }
+  const side = (pid: PlayerId) => {
+    const p = state.players[pid];
+    const opp = state.players[1 - pid];
+    let s = p.lives * 400 + p.cores.length * 30 + Math.min(p.hand.length, 6) * 4 + p.legendQueue.length * 10;
+    for (const l of p.legends) {
+      const d = rs.cards[l.cardId];
+      const kw = d.keywords ?? [];
+      s += Math.min(l.hp, 30) * 4 + effectiveAtk(rs, state, l) * 3 + l.equipment.length * 2;
+      if ((d.effects ?? []).some((e) => e.trigger === 'onTurnStart')) s += 12;
+      if (kw.includes('equipDiscount')) s += 4;
+      if (kw.includes('hijack')) s += 6;
+      if (l.exposed) s -= l.hp * 1.5;
+      // Legend còn ít Thủ gần như sắp mất một Mạng.
+      if (l.hp <= 4) s -= 60;
+    }
+    for (const d of p.drones) {
+      s += (effectiveAtk(rs, state, d) * 1.5 + d.hp) * 1.6 + 4;
+      if (rs.cards[d.cardId].link) s += 3;
+    }
+    // Đe dọa: nếu Tuyến Drone trống, toàn bộ Công của đối thủ có thể dồn vào Legend ở lượt sau.
+    if (p.legends.length > 0) {
+      let threat = 0;
+      for (const u of [...opp.legends, ...opp.drones]) {
+        const kw = rs.cards[u.cardId].keywords ?? [];
+        if (kw.includes('cannotAttack')) continue;
+        if (p.drones.length === 0 || kw.includes('bypassDrones')) threat += effectiveAtk(rs, state, u);
+      }
+      const weakest = Math.min(...p.legends.map((l) => l.hp));
+      s -= threat * 1.5;
+      if (threat >= weakest) s -= 80;
+    }
+    return s;
+  };
+  return side(me) - side((1 - me) as PlayerId);
+}
+
+/** Bot khôn: như bot tham lam nhưng dùng điểm bàn cờ dài hạn và biết chọn Lõi theo tình huống. */
+export const SmartBot: Bot = {
+  name: 'smart',
+  choose(rs, state, legal) {
+    const me = state.active;
+    if (state.phase === 'coreChoice') {
+      let best = 0;
+      let bestScore = -Infinity;
+      legal.forEach((a, i) => {
+        const score = evaluateSmart(rs, apply(rs, state, a, { validate: false, lookahead: true }), me) + TIER_ORDER.indexOf(rs.cards[(state.players[me].coreChoice ?? [])[i]].tier) * 5;
+        if (score > bestScore) {
+          bestScore = score;
+          best = i;
+        }
+      });
+      return legal[best];
+    }
+    let best: Action = { type: 'endTurn' };
+    let bestScore = evaluateSmart(rs, state, me) + 0.5;
+    for (const a of legal) {
+      if (a.type === 'endTurn') continue;
+      const score = evaluateSmart(rs, apply(rs, state, a, { validate: false, lookahead: true }), me);
+      if (score > bestScore) {
+        bestScore = score;
+        best = a;
+      }
+    }
+    return best;
+  },
+};
+
+/** Chơi tiếp bằng SmartBot cho đến khi hết lượt của `me`, trả về trạng thái lúc đó. */
+function rolloutTurn(rs: Ruleset, state: GameState, me: PlayerId, maxSteps = 25): GameState {
+  let s = state;
+  for (let i = 0; i < maxSteps && s.phase !== 'over' && s.active === me; i++) {
+    const legal = legalActions(rs, s);
+    const a = SmartBot.choose(rs, s, legal, { rng: 0 });
+    s = apply(rs, s, a, { validate: false, lookahead: true });
+    if (a.type === 'endTurn') break;
+  }
+  if (s.active === me && s.phase !== 'over') s = apply(rs, s, { type: 'endTurn' }, { validate: false, lookahead: true });
+  return s;
+}
+
+/**
+ * Bot nhìn trước: lấy vài nước triển vọng nhất, với mỗi nước chơi thử hết lượt (theo SmartBot),
+ * rồi chấm bàn cờ lúc đối thủ bắt đầu lượt. Chậm hơn SmartBot ~10 lần nhưng biết xếp thứ tự nước đi.
+ */
+export function makeLookaheadBot(topK = 3): Bot {
+  return {
+    name: `lookahead${topK}`,
+    choose(rs, state, legal, rng) {
+      if (state.phase === 'coreChoice') return SmartBot.choose(rs, state, legal, rng);
+      const me = state.active;
+      const scored = legal
+        .filter((a) => a.type !== 'endTurn')
+        .map((a) => {
+          const next = apply(rs, state, a, { validate: false, lookahead: true });
+          return { a, next, score: evaluateSmart(rs, next, me) };
+        })
+        .sort((x, y) => y.score - x.score)
+        .slice(0, topK);
+      let best: Action = { type: 'endTurn' };
+      let bestScore = evaluateSmart(rs, rolloutTurn(rs, state, me, 0), me);
+      for (const c of scored) {
+        const end = c.next.phase === 'over' ? c.next : rolloutTurn(rs, c.next, me);
+        const score = evaluateSmart(rs, end, me);
+        if (score > bestScore) {
+          bestScore = score;
+          best = c.a;
+        }
+      }
+      return best;
+    },
+  };
+}
+
+export const LookaheadBot = makeLookaheadBot(3);
+
+export const BOTS: Record<string, Bot> = { random: RandomBot, greedy: GreedyBot, smart: SmartBot, lookahead: LookaheadBot };
 
 export interface MatchResult {
   state: GameState;

@@ -21,11 +21,21 @@ function addDrone(state: GameState, pid: 0 | 1, cardId: string, hp = 3, atk = 1)
 const endTurn: Action = { type: 'endTurn' };
 
 describe('thiết lập trận', () => {
-  it('mỗi người bốc 5 thẻ, người đi trước không bốc ở lượt đầu', () => {
+  it('người đi trước bốc 5 và không bốc ở lượt đầu; người đi sau bốc 6 (bù lượt)', () => {
     const s = game();
     expect(s.players[0].hand.length).toBe(5);
-    expect(s.players[1].hand.length).toBe(5);
+    expect(s.players[1].hand.length).toBe(6);
     expect(s.players[0].nguon).toBe(2);
+  });
+
+  it('chống kẹt trận: từ lượt 40, đầu lượt Legend của người đang đi mất Thủ', () => {
+    let s = game();
+    s = apply(rs, s, endTurn); // người 1 có Legend
+    s = apply(rs, s, endTurn);
+    s.turnNumber = 39;
+    s = apply(rs, s, endTurn); // bắt đầu lượt 40 của người 1
+    const hits = s.log.filter((e) => e.t === 'damage' && s.players[1].legends.some((l) => l.uid === e.uid));
+    expect(hits.length).toBeGreaterThan(0);
   });
 
   it('Bo3 có 2 Mạng, Bo5 có 3, Bo7 có 4', () => {
@@ -104,7 +114,7 @@ describe('chiến đấu', () => {
     const d2 = addDrone(s, 1, 'pd_d_f', 10);
     const after = apply(rs, s, { type: 'attack', attacker: alucas.uid, target: d1.uid });
     expect(after.players[1].drones.find((d) => d.uid === d1.uid)).toBeUndefined();
-    expect(after.players[1].drones.find((d) => d.uid === d2.uid)!.hp).toBe(10 - (8 - 3));
+    expect(after.players[1].drones.find((d) => d.uid === d2.uid)!.hp).toBe(10 - (alucas.atk - 3));
   });
 
   it('reflectHalf: kẻ tấn công nhận thêm một nửa sát thương', () => {

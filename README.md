@@ -10,10 +10,10 @@ Cần Node 22+ và pnpm.
 
 ```bash
 pnpm install
-pnpm test          # 15 bài test luật chơi
+pnpm test          # 16 bài test luật chơi
 pnpm validate      # kiểm tra 10 bộ bài mẫu theo Ngân sách Tier
 pnpm sim           # cho bot đấu mọi cặp bộ bài, in tỉ lệ thắng
-pnpm sim --help    # các tùy chọn: --games, --format bo3|bo5|bo7, --bot greedy|random, --decks, --event
+pnpm sim --help    # các tùy chọn: --games, --format bo3|bo5|bo7, --bot smart|lookahead|greedy|random, --decks, --event
 ```
 
 Ví dụ: `pnpm sim --games 100 --format bo5 --decks pd_ex,ks_ex` cho 2 bộ đấu 100 trận Bo5. Kết quả chi tiết ghi ra `out/` dạng CSV (mở bằng Excel/Google Sheets).
@@ -54,25 +54,15 @@ Những chỗ luật chưa chốt được đặt giá trị tạm, sửa trong 
 - **Giá Nguồn và chỉ số của từng thẻ** — toàn bộ thẻ mẫu chỉ để chạy thử.
 - **Hết bài:** mỗi lần rút từ bộ rỗng, mọi Legend mất sát thương tăng dần 1, 2, 3…
 - **Giới hạn lượt:** 60 lượt tổng; hết lượt thì ai nhiều Mạng hơn thắng, rồi tới tổng Thủ Legend.
-- **Bài đầu trận:** 5 thẻ, chưa có đổi bài (mulligan).
+- **Bài đầu trận:** 5 thẻ (người đi sau 6), chưa có đổi bài (mulligan).
+- **Chống kẹt trận:** từ lượt 40, đầu mỗi lượt Legend của người đang đi mất Thủ tăng dần.
 - **Lệnh:** engine tự chọn người thi triển (ưu tiên đúng Giao thức).
 
-## Kết quả mô phỏng đầu tiên (thẻ mẫu, bot tham lam, Bo3, 1.100 trận)
+## Cân bằng
 
-| Bộ bài | Tỉ lệ thắng |
-| --- | --- |
-| Xung Kích (có Ex) | 92,8% |
-| Pháo Đài (có Ex) | 86,1% |
-| Pháo Đài (không Ex) | 75,0% |
-| Xung Kích (không Ex) | 68,3% |
-| Ẩn Sát (có Ex) | 42,8% |
-| Ẩn Sát (không Ex) | 35,0% |
-| Xâm Nhập (có Ex) | 34,4% |
-| Kỹ Sư (có Ex) | 26,7% |
-| Xâm Nhập (không Ex) | 23,3% |
-| Kỹ Sư (không Ex) | 15,0% |
+Agent đã chạy hơn 40.000 trận mô phỏng và chỉnh chỉ số thẻ mẫu qua khoảng 20 vòng. Ở Bo3, cả 5 Giao thức thắng 45–55%, người đi trước thắng 49,9%, không còn trận kẹt. Xem chi tiết, bảng thay đổi thẻ và hai luật TẠM mới trong [BALANCE.md](BALANCE.md).
 
-Người đi trước thắng 50,4% (đạt mục tiêu 48–52%). 7,5% số trận kết thúc vì hết lượt (mục tiêu dưới 2%) — đúng rủi ro "kẹt Tuyến Drone" đã dự đoán. Chỉ số thẻ mẫu chưa được cân bằng, và bot tham lam chỉ nhìn một nước nên đánh giá thấp các bộ chơi dài hơi như Kỹ Sư; con số trên là để kiểm tra công cụ chạy đúng, chưa phải kết luận về thiết kế.
+Bot có sẵn: `random`, `greedy`, `smart` (mặc định), `lookahead` (mạnh nhất, chậm hơn ~10 lần).
 
 ## Việc tiếp theo
 

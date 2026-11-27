@@ -20,6 +20,13 @@ export interface RulesConfig {
   hijackCost: number;
   /** TẠM: giới hạn tổng số lượt (cả hai người). Hết lượt: ai nhiều Mạng hơn thắng, rồi tới tổng Thủ Legend. */
   turnLimit: number;
+  /**
+   * TẠM — chống kẹt trận: từ lượt này (đếm cả hai người), đầu mỗi lượt mọi Legend của người đang đi
+   * mất 1 Thủ, cứ thêm 4 lượt thì tăng thêm 1. 0 = tắt.
+   */
+  suddenDeathFromTurn: number;
+  /** TẠM — bù cho người đi sau: số thẻ bốc thêm lúc đầu trận. */
+  secondPlayerExtraCards: number;
   /** TẠM: rút bài khi hết bộ: mỗi lần mọi Legend của người đó mất sát thương tăng dần 1, 2, 3… */
   deckOut: 'fatigue';
   legendsByFormat: Record<Format, number>;
@@ -47,6 +54,8 @@ export const DEFAULT_CONFIG: RulesConfig = {
   drawOnLegendLoss: 1,
   hijackCost: 2,
   turnLimit: 60,
+  suddenDeathFromTurn: 40,
+  secondPlayerExtraCards: 1,
   deckOut: 'fatigue',
   legendsByFormat: { bo3: 2, bo5: 3, bo7: 4 },
   tierBudget: { F: 0, D: 1, C: 2, B: 3, A: 5, S: 8, Ex: 15 },

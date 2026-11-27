@@ -135,7 +135,9 @@ export function newGame(rs: Ruleset, setup: MatchSetup): GameState {
   if (state.eventId) for (const p of state.players) addMods(p.mods, def(rs, state.eventId).mods);
 
   state.firstPlayer = setup.firstPlayer ?? (randomInt(state, 2) as PlayerId);
-  for (const p of state.players) draw(rs, state, p.id, cfg.startingHand);
+  for (const p of state.players) {
+    draw(rs, state, p.id, cfg.startingHand + (p.id === state.firstPlayer ? 0 : cfg.secondPlayerExtraCards));
+  }
   startTurn(rs, state, state.firstPlayer);
   return state;
 }
@@ -285,6 +287,10 @@ function startTurn(rs: Ruleset, state: GameState, pid: PlayerId): void {
 
   const skipDraw = pid === state.firstPlayer && p.turnsTaken === 1;
   if (!skipDraw) draw(rs, state, pid, 1);
+  if (cfg.suddenDeathFromTurn > 0 && state.turnNumber >= cfg.suddenDeathFromTurn) {
+    const dmg = 1 + Math.floor((state.turnNumber - cfg.suddenDeathFromTurn) / 4);
+    for (const l of p.legends) dealDamage(rs, state, l, dmg, true);
+  }
   cleanup(rs, state);
   if (isOver(state)) return;
 
@@ -568,6 +574,8 @@ function canAttack(rs: Ruleset, state: GameState, u: Unit): boolean {
 export interface ApplyOptions {
   /** Kiểm tra hành động có hợp lệ không (bot tin cậy có thể tắt để chạy nhanh hơn). */
   validate?: boolean;
+  /** Bot nhìn trước: không chép nhật ký trận để chạy nhanh hơn (trạng thái trả về có log rỗng). */
+  lookahead?: boolean;
 }
 
 export function apply(rs: Ruleset, prev: GameState, action: Action, opts: ApplyOptions = {}): GameState {
@@ -576,7 +584,10 @@ export function apply(rs: Ruleset, prev: GameState, action: Action, opts: ApplyO
     const legal = legalActions(rs, prev).some((a) => JSON.stringify(a) === key);
     if (!legal) throw new Error(`Nước đi không hợp lệ: ${key}`);
   }
-  const state: GameState = structuredClone(prev);
+  // Nhật ký chỉ được nối thêm, các sự kiện không bao giờ bị sửa → chép nông là đủ, không cần clone sâu.
+  const { log, ...rest } = prev;
+  const state = structuredClone(rest) as GameState;
+  state.log = opts.lookahead ? [] : [...log];
   switch (action.type) {
     case 'endTurn':
       endTurn(rs, state);
