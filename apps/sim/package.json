@@ -1,0 +1,11 @@
+{
+  "name": "@octopus/sim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@octopus/engine": "workspace:*",
+    "@octopus/cards": "workspace:*",
+    "@octopus/bots": "workspace:*"
+  }
+}
