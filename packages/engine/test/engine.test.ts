@@ -106,15 +106,15 @@ describe('chiến đấu', () => {
     expect(s.winner).toBe(0);
   });
 
-  it('pierce (Alucas): sát thương dư đánh tiếp sang thẻ kế bên', () => {
+  it('pierce (Alucaz): sát thương dư đánh tiếp sang thẻ kế bên', () => {
     const s = game('xk_ex', 'pd_noex');
-    const alucas = s.players[0].legends[0];
-    expect(alucas.cardId).toBe('xk_alucas');
+    const alucaz = s.players[0].legends[0];
+    expect(alucaz.cardId).toBe('xk_alucaz');
     const d1 = addDrone(s, 1, 'pd_d_f', 3);
     const d2 = addDrone(s, 1, 'pd_d_f', 10);
-    const after = apply(rs, s, { type: 'attack', attacker: alucas.uid, target: d1.uid });
+    const after = apply(rs, s, { type: 'attack', attacker: alucaz.uid, target: d1.uid });
     expect(after.players[1].drones.find((d) => d.uid === d1.uid)).toBeUndefined();
-    expect(after.players[1].drones.find((d) => d.uid === d2.uid)!.hp).toBe(10 - (alucas.atk - 3));
+    expect(after.players[1].drones.find((d) => d.uid === d2.uid)!.hp).toBe(10 - (alucaz.atk - 3));
   });
 
   it('reflectHalf: kẻ tấn công nhận thêm một nửa sát thương', () => {

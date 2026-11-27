@@ -43,7 +43,7 @@ Luật chơi nằm trọn trong `packages/engine`. Client web, server online và
 - Trang bị, Lệnh (có Tương thích theo Giao thức), Drone "Liên kết với" Legend.
 - Lõi: lật 3 (đang ít Mạng hơn thì lật 4) ở lượt 5, 10, 15, giữ 1, tối đa 3.
 - Biến cố: lật ngẫu nhiên 1 thẻ đầu trận, áp dụng cho cả hai người.
-- 5 AI Thế hệ Zero: Alucas (xuyên sát thương), Beso (tạo Drone mỗi lượt), Hi (đánh thẳng Legend), T3 (phản sát thương, khiên Drone), code34 (chiếm Drone).
+- 5 AI Thế hệ Zero: Alucaz (xuyên sát thương), Bex (tạo Drone mỗi lượt), Hi (đánh thẳng Legend), T3 (phản sát thương, khiên Drone), code34 (chiếm Drone).
 - Ngân sách Tier 100 điểm (F 0, D 1, C 2, B 3, A 5, S 8, Ex 15), tối đa 1 Ex mỗi bộ.
 - Replay: lưu `seed` + chuỗi hành động là phát lại đúng 100%.
 

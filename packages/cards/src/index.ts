@@ -16,11 +16,11 @@ const PREFIX: Record<Exclude<Protocol, 'Neutral'>, string> = {
 };
 
 const LEGENDS: Record<string, { ex: string; s: string; a: string; b: string }> = {
-  xk: { ex: 'xk_alucas', s: 'xk_alucas_beta', a: 'xk_razor', b: 'xk_brute' },
+  xk: { ex: 'xk_alucaz', s: 'xk_alucaz_beta', a: 'xk_razor', b: 'xk_brute' },
   as: { ex: 'as_hi', s: 'as_hi_echo', a: 'as_kael', b: 'as_shade' },
   pd: { ex: 'pd_t3', s: 'pd_t3r', a: 'pd_bastion', b: 'pd_wall' },
   xn: { ex: 'xn_code34', s: 'xn_code34_copy', a: 'xn_glitch', b: 'xn_proxy' },
-  ks: { ex: 'ks_beso', s: 'ks_beso_mk2', a: 'ks_mira', b: 'ks_wrench' },
+  ks: { ex: 'ks_bex', s: 'ks_bex_mk2', a: 'ks_mira', b: 'ks_wrench' },
 };
 
 const CORES = ['core_giap_nhe', 'core_du_tru', 'core_kho_vu_khi', 'core_trai_linh', 'core_bat_tu', 'core_song_kiem'];

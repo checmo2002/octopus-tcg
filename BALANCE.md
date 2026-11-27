@@ -66,8 +66,8 @@ Hai luật này không có trong thiết kế gốc. Agent thêm vào để cân
 
 | Thẻ | Tier | Trước | Sau | Ghi chú |
 | --- | --- | --- | --- | --- |
-| Alucas | Ex | 8/16 | 5/12 | Xung Kích áp đảo (92% ở lần chạy đầu) |
-| Alucas-β | S | 5/13 | 5/12 | |
+| Alucaz | Ex | 8/16 | 5/12 | Xung Kích áp đảo (92% ở lần chạy đầu) |
+| Alucaz-β | S | 5/13 | 5/12 | |
 | RAZOR-9 | A | 5/14 | 3/13 | Tăng Công mỗi lần hạ thẻ nên Công gốc thấp |
 | BRUTE-2 | B | 4/14 | 4/15 | Chỉnh cho Bo5 |
 | Drone Phá Rào | D | 2/2 | 2/1 | |
@@ -90,15 +90,15 @@ Hai luật này không có trong thiết kế gốc. Agent thêm vào để cân
 | GLITCH-6 | A | 4/14 | 3/15 | |
 | PROXY-4 | B | 4/13 | 4/16 | Chỉnh cho Bo5 |
 | Bot Dò Mạng | F | 1/2 | 1/3 | |
-| Beso | Ex | 0/22 | 0/19 | |
-| Beso Mk.II | S | 0/18, tạo Drone 1/1 | 0/19, tạo Drone Beso | Bản sao lỗi quá yếu (Beso thắng 95%) |
+| Bex | Ex | 0/22 | 0/19 | |
+| Bex Mk.II | S | 0/18, tạo Drone 1/1 | 0/19, tạo Drone Bex | Bản sao lỗi quá yếu (Bex thắng 95%) |
 | MIRA-3 | A | 3/17 | 6/17 | Kỹ Sư thiếu sát thương |
 | WRENCH-7 | B | 3/15, hồi 2 Thủ mỗi lượt | 4/15, bỏ hồi máu | Khiến Kỹ Sư thắng 76% ở Bo5 |
 | Robot Phụ Việc | F | 1/2 | 1/3 | |
 | Drone Sửa Chữa | D | 1/3 | 2/3 | |
 | Xưởng Mini | C | 2/3 | 3/3 | |
 | Drone Liên Kết MIRA | B | MIRA +1 Công | MIRA +2 Công | |
-| Drone Beso (token) | — | 2/2 | 1/3 | Bền hơn trước sát thương diện rộng, bớt sát thương |
+| Drone Bex (token) | — | 2/2 | 1/3 | Bền hơn trước sát thương diện rộng, bớt sát thương |
 | Drone Lắp Ráp (token) | — | 1/1 | 1/2 | |
 
 ## Việc nên làm tiếp
